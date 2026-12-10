@@ -10,8 +10,10 @@
     resume: null,
     loaded: false,
     running: false,
+    lastReport: null,
   };
   let undoEntries = [];
+  let lastContextEl = null;
 
   /* ------------------------------------------------------------------ utils */
 
@@ -84,18 +86,24 @@
   const FIELDS = [
     {
       key: "firstName",
+      path: "basics.firstName",
+      label: "First name",
       ac: ["given-name"],
       re: [/first\s*name/, /given\s*name/, /\bfname\b/, /^first$/, /\bfirst\b.*\bname\b/],
       get: val("basics.firstName"),
     },
     {
       key: "lastName",
+      path: "basics.lastName",
+      label: "Last name",
       ac: ["family-name"],
       re: [/last\s*name/, /sur\s*name/, /family\s*name/, /\blname\b/, /^last$/, /\blast\b.*\bname\b/],
       get: val("basics.lastName"),
     },
     {
       key: "fullName",
+      path: "basics.firstName",
+      label: "Full name",
       ac: ["name"],
       re: [/full\s*name/, /your\s*name/, /candidate\s*name/, /legal\s*name/, /^name$/],
       negative: /company|organi[sz]ation|school|college|user|father|mother|project|file|bank|account|middle|first|last/,
@@ -106,15 +114,19 @@
               .filter(Boolean)
               .join(" "),
     },
-    { key: "email", ac: ["email"], re: [/e\s*mail/], get: val("basics.email") },
+    { key: "email", path: "basics.email", label: "Email", ac: ["email"], re: [/e\s*mail/], get: val("basics.email") },
     {
       key: "countryCode",
+      path: "basics.countryCode",
+      label: "Country / dial code",
       kind: "dial",
       re: [/country\s*(code|dial)/, /dial\s*code/, /\bisd\b/, /phone\s*code/],
       get: val("basics.countryCode"),
     },
     {
       key: "phone",
+      path: "basics.phone",
+      label: "Phone",
       ac: ["tel", "tel-national"],
       re: [/phone/, /mobile/, /contact\s*(number|no)/, /whatsapp/, /\btel\b/],
       negative: /country\s*code|dial\s*code|phone\s*code|\botp\b/,
@@ -122,6 +134,8 @@
     },
     {
       key: "address",
+      path: "location.address",
+      label: "Address",
       ac: ["street-address", "address-line1"],
       re: [/street/, /address\s*(line|1|2)?/, /^address$/],
       negative: /e\s*mail|url|linkedin|github|website|city|postal|code|ip\b|mac\b|wallet/,
@@ -129,12 +143,16 @@
     },
     {
       key: "city",
+      path: "location.city",
+      label: "City",
       ac: ["address-level2"],
       re: [/\bcity\b/, /\btown\b/, /current\s*location/, /^location$/],
       get: val("location.city"),
     },
     {
       key: "state",
+      path: "location.state",
+      label: "State / province",
       ac: ["address-level1"],
       re: [/\bstate\b/, /province/, /\bregion\b/],
       negative: /statement|estate/,
@@ -142,12 +160,16 @@
     },
     {
       key: "postalCode",
+      path: "location.postalCode",
+      label: "PIN / postal code",
       ac: ["postal-code"],
       re: [/zip/, /postal/, /pin\s*code/, /pincode/],
       get: val("location.postalCode"),
     },
     {
       key: "country",
+      path: "location.country",
+      label: "Country",
       ac: ["country", "country-name"],
       re: [/\bcountry\b/, /\bnation\b/],
       negative: /code|nationality/,
@@ -155,19 +177,25 @@
     },
     {
       key: "nationality",
+      path: "location.nationality",
+      label: "Nationality",
       re: [/nationality/, /citizenship/],
       get: val("location.nationality"),
     },
-    { key: "linkedin", re: [/linked\s*in/], get: val("links.linkedin") },
-    { key: "github", re: [/git\s*hub/], get: val("links.github") },
+    { key: "linkedin", path: "links.linkedin", label: "LinkedIn", re: [/linked\s*in/], get: val("links.linkedin") },
+    { key: "github", path: "links.github", label: "GitHub", re: [/git\s*hub/], get: val("links.github") },
     {
       key: "portfolio",
+      path: "links.portfolio",
+      label: "Portfolio / website",
       re: [/portfolio/, /personal\s*(web|site)/, /\bwebsite\b/, /web\s*site/, /homepage/, /\bblog\b/, /dribbble/, /behance/],
       get: val("links.portfolio"),
     },
-    { key: "twitter", re: [/twitter/], get: val("links.twitter") },
+    { key: "twitter", path: "links.twitter", label: "X / Twitter", re: [/twitter/], get: val("links.twitter") },
     {
       key: "genericUrl",
+      path: "links.portfolio",
+      label: "Portfolio / website",
       weak: true,
       re: [/profile\s*url/, /\burl\b/, /\blink\b/],
       negative: /linked\s*in|git\s*hub|twitter|website|portfolio|company|video/,
@@ -175,6 +203,8 @@
     },
     {
       key: "currentCompany",
+      path: "work.currentCompany",
+      label: "Current company",
       ac: ["organization"],
       re: [/current\s*(company|employer|organi[sz]ation)/, /company\s*(name)?/, /employer/, /organi[sz]ation\s*name/],
       negative: /notice|type|size|industry/,
@@ -182,18 +212,24 @@
     },
     {
       key: "currentTitle",
+      path: "work.currentTitle",
+      label: "Current title",
       re: [/job\s*title/, /designation/, /current\s*(role|title|position)/, /\bposition\b/, /^role$/],
       negative: /company|notice/,
       get: val("work.currentTitle"),
     },
     {
       key: "totalExperience",
+      path: "work.totalExperience",
+      label: "Total experience (years)",
       kind: "years",
       re: [/total\s*(experience|exp)/, /years?\s*of\s*(work\s*)?experience/, /experience\s*\(?(in\s*)?years/, /work\s*experience/, /overall\s*experience/],
       get: val("work.totalExperience"),
     },
     {
       key: "relevantExperience",
+      path: "work.relevantExperience",
+      label: "Relevant experience (years)",
       kind: "years",
       weak: true,
       re: [/relevant\s*(experience|exp)/, /experience\s*in\s*(this|the)\s*(role|field)/],
@@ -201,6 +237,8 @@
     },
     {
       key: "currentCtc",
+      path: "work.currentCtc",
+      label: "Current CTC",
       kind: "money",
       re: [/current\s*(ctc|salary|compensation|package)/, /present\s*(ctc|salary)/, /\bctc\b/, /\bsalary\b/],
       negative: /expected|desired/,
@@ -208,12 +246,16 @@
     },
     {
       key: "expectedCtc",
+      path: "work.expectedCtc",
+      label: "Expected CTC",
       kind: "money",
       re: [/expected\s*(ctc|salary|compensation|package)/, /desired\s*(ctc|salary|pay)/, /salary\s*expectation/],
       get: val("work.expectedCtc"),
     },
     {
       key: "noticePeriod",
+      path: "work.noticePeriodDays",
+      label: "Notice period (days)",
       kind: "days",
       re: [/notice\s*period/, /notice\s*days/, /joining\s*(time|period)/, /availability\s*to\s*join/, /when\s*can\s*you\s*(join|start)/],
       get: (p) =>
@@ -225,46 +267,62 @@
     },
     {
       key: "availableFrom",
+      path: "work.availableFrom",
+      label: "Available from",
       weak: true,
       re: [/available\s*from/, /start\s*date/, /joining\s*date/],
       get: val("work.availableFrom"),
     },
     {
       key: "willingRelocate",
+      path: "work.willingRelocate",
+      label: "Willing to relocate",
       bool: true,
       re: [/will(ing)?\s*to\s*relocate/, /open\s*to\s*relocat/, /relocat/],
       get: val("work.willingRelocate"),
     },
     {
       key: "workAuth",
+      path: "work.workAuth",
+      label: "Work authorisation",
       bool: true,
       re: [/authori[sz]ed\s*to\s*work/, /legally\s*(allowed|eligible|authori)/, /work\s*(permit|authori[sz]ation)/, /visa\s*(status|type)?/],
       get: val("work.workAuth"),
     },
-    { key: "gender", re: [/\bgender\b/, /\bsex\b/], get: val("basics.gender") },
+    { key: "gender", path: "basics.gender", label: "Gender", re: [/\bgender\b/, /\bsex\b/], get: val("basics.gender") },
     {
       key: "degree",
+      path: "education.degree",
+      label: "Highest degree",
       re: [/\bdegree\b/, /qualification/, /highest\s*education/, /education\s*level/],
       get: val("education.degree"),
     },
     {
       key: "college",
+      path: "education.college",
+      label: "College / university",
       re: [/college/, /university/, /institute/, /school\s*name/, /institution/],
       get: val("education.college"),
     },
     {
       key: "gradYear",
+      path: "education.gradYear",
+      label: "Graduation year",
       re: [/graduation\s*(year|date)/, /year\s*of\s*(passing|graduation|completion)/, /pass\s*out/],
       get: val("education.gradYear"),
     },
-    { key: "cgpa", re: [/\bcgpa\b/, /\bgpa\b/, /percentage/, /\bmarks\b/], get: val("education.cgpa") },
+    { key: "cgpa", path: "education.cgpa", label: "CGPA / percentage", re: [/\bcgpa\b/, /\bgpa\b/, /percentage/, /\bmarks\b/], get: val("education.cgpa") },
     {
       key: "skills",
+      path: "text.skills",
+      label: "Key skills",
       re: [/\bskills?\b/, /technologies/, /tech\s*stack/],
       get: val("text.skills"),
     },
     {
       key: "summary",
+      path: "text.summary",
+      label: "Short professional summary",
       re: [/\bsummary\b/, /about\s*(yourself|you)/, /profile\s*(summary|description)/, /\bobjective\b/],
       get: val("text.summary"),
     },
@@ -609,21 +667,21 @@
     return pick || null;
   }
 
-  function fillSelect(el, def) {
-    const desired = String(def.get(state.profile)).trim();
+  function fillSelectValue(el, def, desiredRaw) {
+    const desired = String(desiredRaw || "").trim();
     if (!desired) return false;
 
     let option = null;
 
-    if (def.kind === "days") {
-      const target = Number(def.number ? def.number(state.profile) : 0);
+    if (def && def.kind === "days") {
+      const target = Number(def.number ? def.number(state.profile) : parseFloat(desired));
       option = pickNumericOption(el, isFinite(target) ? target : 0, "days");
       if (!option) option = pickTextOption(el, desired);
-    } else if (def.kind === "years" || def.kind === "money") {
+    } else if (def && (def.kind === "years" || def.kind === "money")) {
       const target = parseFloat(String(desired).replace(/[^0-9.]/g, ""));
       if (isFinite(target)) option = pickNumericOption(el, target, def.kind);
       if (!option) option = pickTextOption(el, desired);
-    } else if (def.kind === "dial") {
+    } else if (def && def.kind === "dial") {
       const d = norm(desired);
       const country = norm(getPath(state.profile, "location.country"));
       const options = [...el.options].filter((o) => !o.disabled && o.value !== "");
@@ -642,6 +700,10 @@
     undoEntries.push({ kind: "select", el, prev: el.value });
     setSelectValue(el, option.value);
     return true;
+  }
+
+  function fillSelect(el, def) {
+    return fillSelectValue(el, def, def.get(state.profile));
   }
 
   function isCombobox(el) {
@@ -670,6 +732,7 @@
       null;
 
     if (hit) {
+      undoEntries.push({ kind: "value", el, prev });
       for (const type of ["pointerdown", "mousedown", "mouseup", "click"]) {
         hit.el.dispatchEvent(
           type === "click"
@@ -827,9 +890,9 @@
     return new Blob([bytes], { type: mime });
   }
 
-  function attachResume(resume) {
+  function findResumeInput() {
     const inputs = [...document.querySelectorAll("input[type='file']")];
-    if (!inputs.length) return false;
+    if (!inputs.length) return null;
 
     let best = null;
     let bestScore = 0;
@@ -848,7 +911,12 @@
         best = el;
       }
     }
-    if (!best || bestScore < 40) return false;
+    return best && bestScore >= 40 ? best : null;
+  }
+
+  function attachResume(resume, targetInput) {
+    const best = targetInput || findResumeInput();
+    if (!best) return false;
 
     try {
       const blob = dataUrlToBlob(resume.dataUrl);
@@ -860,11 +928,184 @@
       const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "files");
       if (desc && desc.set) desc.set.call(best, dt.files);
       else best.files = dt.files;
+      undoEntries.push({ kind: "file", el: best });
       best.dispatchEvent(new Event("input", { bubbles: true }));
       best.dispatchEvent(new Event("change", { bubbles: true }));
       return true;
     } catch {
       return false;
+    }
+  }
+
+  /* ---------------------------------------------- report & tracker helpers */
+
+  function describeElement(el) {
+    if (!el) return "";
+    return clean(
+      labelText(el) ||
+        el.getAttribute?.("aria-label") ||
+        el.getAttribute?.("placeholder") ||
+        el.getAttribute?.("name") ||
+        el.id ||
+        el.tagName?.toLowerCase() ||
+        ""
+    ).slice(0, 80);
+  }
+
+  function describeGroup(group) {
+    if (!group || !group.length) return "";
+    const first = group[0];
+    const fieldset = first.closest?.("fieldset");
+    const legend = fieldset ? clean(fieldset.querySelector("legend")?.innerText || "") : "";
+    const aria = clean(first.closest?.("[role='radiogroup']")?.getAttribute("aria-label") || "");
+    return clean(legend || aria || labelText(first) || first.name || first.id || "Choice").slice(0, 80);
+  }
+
+  function normalizeJobUrl(rawUrl) {
+    try {
+      const u = new URL(rawUrl);
+      const keep = new URLSearchParams();
+      for (const [k, v] of u.searchParams.entries()) {
+        if (/^(utm_|fbclid|gclid|trk|refId|trackingId|eBP|lipi|licu)/i.test(k)) continue;
+        keep.append(k, v);
+      }
+      const q = keep.toString();
+      return `${u.origin}${u.pathname}${q ? `?${q}` : ""}`;
+    } catch {
+      return String(rawUrl || "");
+    }
+  }
+
+  function extractJobMetadata() {
+    const host = ((typeof location !== "undefined" && location.hostname) || "").replace(/^www\./, "");
+    const pickText = (selectors) => {
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        const text = clean(el?.innerText || el?.textContent || "");
+        if (text && text.length <= 140) return text;
+      }
+      return "";
+    };
+
+    let jobTitle = pickText([
+      ".job-details-jobs-unified-top-card__job-title",
+      ".jobs-unified-top-card__job-title",
+      ".artdeco-entity-lockup__title",
+      ".styles_jd-header-title__rZwM1",
+      "h1.jd-header-title",
+      ".app-title",
+      ".posting-headline h2",
+      "h1",
+    ]);
+
+    let company = pickText([
+      ".job-details-jobs-unified-top-card__company-name",
+      ".jobs-unified-top-card__company-name",
+      ".styles_jd-header-comp-name__MvqAI",
+      ".company-name",
+    ]);
+
+    const docTitle = clean(document.title || "");
+    if (docTitle) {
+      const parts = docTitle.split(/\s+[|\-–—]\s+/).map(clean).filter(Boolean);
+      if (!jobTitle && parts.length) {
+        const atMatch = parts[0].match(/^(.+?)\s+at\s+(.+)$/i);
+        if (atMatch) {
+          jobTitle = clean(atMatch[1]);
+          if (!company) company = clean(atMatch[2]);
+        } else {
+          jobTitle = parts[0];
+        }
+      }
+      if (!company && parts.length >= 2) {
+        const candidate = parts[1];
+        if (!/^(linkedin|naukri|wellfound|greenhouse|lever|ashby|workday)$/i.test(candidate)) {
+          company = candidate;
+        }
+      }
+    }
+
+    if (!company && host) {
+      if (/greenhouse\.io$|lever\.co$|ashbyhq\.com$/i.test(host)) {
+        const seg = (location.pathname || "").split("/").filter(Boolean)[0];
+        if (seg && seg !== "jobs") company = seg;
+      }
+      if (!company) company = host;
+    }
+
+    return {
+      url: typeof location !== "undefined" ? location.href : "",
+      normalizedUrl: normalizeJobUrl(typeof location !== "undefined" ? location.href : ""),
+      host,
+      jobTitle: jobTitle || docTitle || "Job Application",
+      company: company || host || "Unknown",
+    };
+  }
+
+  async function recordApplicationLog({ filled, resumeAttached }) {
+    if (!TOP || state.settings.trackApplications === false) return null;
+    if (!filled && !resumeAttached) return null;
+    if (!chrome?.storage?.local?.get || !chrome?.storage?.local?.set) return null;
+
+    try {
+      const meta = extractJobMetadata();
+      const now = new Date().toISOString();
+      const { applicationLog = [] } = await chrome.storage.local.get("applicationLog");
+      const list = Array.isArray(applicationLog) ? applicationLog.slice() : [];
+      const twelveHoursAgo = Date.now() - 12 * 60 * 60 * 1000;
+
+      const idx = list.findIndex((entry) => {
+        if (!entry) return false;
+        if (entry.normalizedUrl && entry.normalizedUrl === meta.normalizedUrl) return true;
+        const ts = Date.parse(entry.updatedAt || entry.createdAt || "");
+        return (
+          isFinite(ts) &&
+          ts >= twelveHoursAgo &&
+          entry.host === meta.host &&
+          entry.company === meta.company &&
+          entry.jobTitle === meta.jobTitle
+        );
+      });
+
+      const resumeName = resumeAttached && state.resume?.name ? state.resume.name : "";
+      if (idx >= 0) {
+        const prevEntry = { ...list[idx] };
+        const updated = {
+          ...list[idx],
+          url: meta.url || list[idx].url,
+          jobTitle: meta.jobTitle || list[idx].jobTitle,
+          company: meta.company || list[idx].company,
+          fieldsFilled: Math.max(list[idx].fieldsFilled || 0, filled),
+          resumeName: resumeName || list[idx].resumeName || "",
+          updatedAt: now,
+        };
+        list.splice(idx, 1);
+        list.unshift(updated);
+        await chrome.storage.local.set({ applicationLog: list });
+        return { kind: "log", id: updated.id, created: false, prevEntry };
+      }
+
+      const id = `app_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      const entry = {
+        id,
+        url: meta.url,
+        normalizedUrl: meta.normalizedUrl,
+        host: meta.host,
+        company: meta.company,
+        jobTitle: meta.jobTitle,
+        status: "Applied",
+        fieldsFilled: filled,
+        resumeName,
+        notes: "",
+        createdAt: now,
+        updatedAt: now,
+      };
+      list.unshift(entry);
+      if (list.length > 500) list.length = 500;
+      await chrome.storage.local.set({ applicationLog: list });
+      return { kind: "log", id, created: true };
+    } catch {
+      return null;
     }
   }
 
@@ -882,9 +1123,15 @@
     }, 1600);
   }
 
-  function undoFill() {
-    for (const entry of undoEntries.slice().reverse()) {
-      if (entry.kind === "value") {
+  async function undoFill() {
+    const entries = undoEntries.slice().reverse();
+    undoEntries = [];
+
+    const logEntries = [];
+    for (const entry of entries) {
+      if (entry.kind === "log") {
+        logEntries.push(entry);
+      } else if (entry.kind === "value") {
         setNativeValue(entry.el, entry.prev);
       } else if (entry.kind === "select") {
         setSelectValue(entry.el, entry.prev);
@@ -898,9 +1145,66 @@
       } else if (entry.kind === "clickRadio") {
         if (entry.prev && entry.prev.isConnected) entry.prev.click();
         else if (entry.el && entry.el.isConnected) entry.el.setAttribute("aria-checked", "false");
+      } else if (entry.kind === "file") {
+        if (entry.el && entry.el.isConnected) {
+          try {
+            const dt = new DataTransfer();
+            const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "files");
+            if (desc && desc.set) desc.set.call(entry.el, dt.files);
+            else entry.el.files = dt.files;
+            entry.el.dispatchEvent(new Event("change", { bubbles: true }));
+          } catch {
+            // Ignore read-only file inputs.
+          }
+        }
+      } else if (entry.kind === "contenteditable") {
+        if (entry.el && entry.el.isConnected) {
+          entry.el.textContent = entry.prev;
+          entry.el.dispatchEvent(new Event("input", { bubbles: true }));
+        }
       }
     }
-    undoEntries = [];
+
+    for (const entry of logEntries) {
+      if (!chrome?.storage?.local?.get) continue;
+      try {
+        const { applicationLog = [] } = await chrome.storage.local.get("applicationLog");
+        const list = Array.isArray(applicationLog) ? applicationLog.slice() : [];
+        if (entry.created) {
+          await chrome.storage.local.set({
+            applicationLog: list.filter((item) => item && item.id !== entry.id),
+          });
+        } else if (entry.prevEntry) {
+          await chrome.storage.local.set({
+            applicationLog: list.map((item) =>
+              item && item.id === entry.id ? entry.prevEntry : item
+            ),
+          });
+        }
+      } catch {
+        // Ignore storage errors during undo.
+      }
+    }
+  }
+
+  function addMissingHint(missingMap, def, fieldLabel) {
+    const mapKey = def.path || def.key;
+    if (missingMap.has(mapKey)) return;
+    missingMap.set(mapKey, {
+      key: def.key,
+      path: def.path || "",
+      label: def.label || def.key,
+      fieldLabel,
+    });
+  }
+
+  function addUnmatched(unmatched, seenUnmatched, fieldLabel, type) {
+    const label = clean(fieldLabel);
+    if (!label) return;
+    const normKey = label.toLowerCase();
+    if (seenUnmatched.has(normKey) || unmatched.length >= 25) return;
+    seenUnmatched.add(normKey);
+    unmatched.push({ fieldLabel: label, type: type || "text" });
   }
 
   async function runFill() {
@@ -914,15 +1218,35 @@
 
       let filled = 0;
       let resumeAttached = false;
+      const filledReport = [];
+      const missingMap = new Map();
+      const unmatched = [];
+      const seenUnmatched = new Set();
+      let skippedFilled = 0;
 
       const candidates = collectCandidates();
 
       for (const el of candidates) {
-        if (!settings.overwriteFilled && isFilled(el)) continue;
         const match = bestMatch(el);
-        if (!match) continue;
+        const fieldLabel = describeElement(el);
+        if (!match) {
+          addUnmatched(
+            unmatched,
+            seenUnmatched,
+            fieldLabel,
+            el.tagName === "SELECT" ? "select" : el.type || "text"
+          );
+          continue;
+        }
+        if (!settings.overwriteFilled && isFilled(el)) {
+          skippedFilled++;
+          continue;
+        }
         const value = String(match.def.get(state.profile) ?? "").trim();
-        if (!value) continue;
+        if (!value) {
+          addMissingHint(missingMap, match.def, fieldLabel);
+          continue;
+        }
         const text = el.tagName === "SELECT" ? value : scaleMoney(el, value);
 
         let ok = false;
@@ -936,48 +1260,122 @@
         }
         if (ok) {
           filled++;
+          filledReport.push({
+            key: match.def.key,
+            label: match.def.label || match.def.key,
+            fieldLabel,
+          });
           highlight(el);
         }
       }
 
       for (const group of collectRadioGroups()) {
         const def = bestGroupMatch(group);
-        if (!def) continue;
-        if (!settings.overwriteFilled && group.some((r) => r.checked)) continue;
+        const fieldLabel = describeGroup(group);
+        if (!def) {
+          addUnmatched(unmatched, seenUnmatched, fieldLabel, "radio");
+          continue;
+        }
+        if (!settings.overwriteFilled && group.some((r) => r.checked)) {
+          skippedFilled++;
+          continue;
+        }
         const value = String(def.get(state.profile) ?? "").trim();
-        if (!value) continue;
-        if (fillRadioGroup(group, value)) filled++;
+        if (!value) {
+          addMissingHint(missingMap, def, fieldLabel);
+          continue;
+        }
+        if (fillRadioGroup(group, value)) {
+          filled++;
+          filledReport.push({ key: def.key, label: def.label || def.key, fieldLabel });
+        }
       }
 
       if (currentSite && currentSite.customRadios) {
         for (const group of customRadioGroups()) {
           const def = matchGroupHay(customRadioHay(group));
-          if (!def) continue;
-          if (!settings.overwriteFilled && group.some(customChecked)) continue;
+          const fieldLabel = describeGroup(group);
+          if (!def) {
+            addUnmatched(unmatched, seenUnmatched, fieldLabel, "radio");
+            continue;
+          }
+          if (!settings.overwriteFilled && group.some(customChecked)) {
+            skippedFilled++;
+            continue;
+          }
           const value = String(def.get(state.profile) ?? "").trim();
-          if (!value) continue;
-          if (fillCustomRadioGroup(group, value)) filled++;
+          if (!value) {
+            addMissingHint(missingMap, def, fieldLabel);
+            continue;
+          }
+          if (fillCustomRadioGroup(group, value)) {
+            filled++;
+            filledReport.push({ key: def.key, label: def.label || def.key, fieldLabel });
+          }
         }
       }
 
-      if (settings.attachResume !== false && state.resume && state.resume.dataUrl) {
-        resumeAttached = attachResume(state.resume);
+      if (settings.attachResume !== false) {
+        const resumeInput = findResumeInput();
+        if (resumeInput) {
+          if (state.resume && state.resume.dataUrl) {
+            resumeAttached = attachResume(state.resume, resumeInput);
+            if (resumeAttached) {
+              filledReport.push({
+                key: "resume",
+                label: "Resume file",
+                fieldLabel: describeElement(resumeInput) || "Resume upload",
+              });
+            }
+          } else {
+            addMissingHint(
+              missingMap,
+              { key: "resume", path: "resume", label: "Resume file" },
+              describeElement(resumeInput) || "Resume upload"
+            );
+          }
+        }
       }
 
+      const logUndo = await recordApplicationLog({ filled, resumeAttached });
+      if (logUndo) undoEntries.push(logUndo);
+
+      const missingProfile = [...missingMap.values()];
+      state.lastReport = {
+        filled: filledReport,
+        missingProfile,
+        skippedFilled,
+        unmatched,
+        resumeAttached,
+        scanned: candidates.length,
+        timestamp: new Date().toISOString(),
+        url: typeof location !== "undefined" ? location.href : "",
+      };
+
       if (TOP) {
+        const missingHint = missingProfile.length
+          ? { count: missingProfile.length, firstPath: missingProfile[0].path }
+          : null;
         if (filled || resumeAttached) {
           const bits = [];
           if (filled) bits.push(`${filled} field${filled === 1 ? "" : "s"} filled`);
           if (resumeAttached) bits.push("resume attached");
-          showToast(bits.join(" • "), true);
+          if (missingProfile.length) bits.push(`${missingProfile.length} missing in profile`);
+          showToast(bits.join(" • "), true, missingHint);
+        } else if (missingProfile.length) {
+          showToast(
+            `${missingProfile.length} matched field${missingProfile.length === 1 ? "" : "s"} missing in your profile`,
+            false,
+            missingHint
+          );
         } else {
-          showToast("No matching fields on this step", false);
+          showToast("No matching fields on this step", false, null);
         }
       }
 
-      return { filled, scanned: candidates.length, resumeAttached };
+      return { filled, scanned: candidates.length, resumeAttached, report: state.lastReport };
     } catch (err) {
-      if (TOP) showToast("Autofill failed on this page", false);
+      if (TOP) showToast("Autofill failed on this page", false, null);
       return { filled: 0, scanned: 0, resumeAttached: false, error: String(err) };
     } finally {
       state.running = false;
@@ -1009,19 +1407,22 @@
           box-shadow:0 6px 18px rgba(79,70,229,.35); transition:transform .15s, box-shadow .15s; }
         .btn:hover { transform:translateY(-1px); box-shadow:0 9px 22px rgba(79,70,229,.42); }
         .btn[disabled] { opacity:.75; cursor:progress; }
-        .toast { display:flex; align-items:center; gap:12px; max-width:300px;
+        .toast { display:flex; align-items:center; gap:10px; max-width:360px; flex-wrap:wrap;
           background:#111827; color:#f9fafb; padding:10px 12px; border-radius:10px;
           box-shadow:0 10px 26px rgba(0,0,0,.28); font-size:12.5px; }
         .toast[hidden] { display:none; }
-        .toast .undo { border:0; background:transparent; color:#a5b4fc; font:inherit;
+        .toast .undo, .toast .hint { border:0; background:transparent; color:#a5b4fc; font:inherit;
           font-weight:700; cursor:pointer; padding:0; }
-        .toast .undo:hover { color:#c7d2fe; text-decoration:underline; }
+        .toast .undo:hover, .toast .hint:hover { color:#c7d2fe; text-decoration:underline; }
+        .toast .hint { color:#fcd34d; }
+        .toast .hint:hover { color:#fde68a; }
         .toast .close { border:0; background:transparent; color:#9ca3af; cursor:pointer;
-          font:inherit; font-size:14px; padding:0 0 0 2px; line-height:1; }
+          font:inherit; font-size:14px; padding:0 0 0 2px; line-height:1; margin-left:auto; }
       </style>
       <div class="wrap">
         <div class="toast" hidden>
           <span class="msg"></span>
+          <button class="hint" hidden>Fix missing</button>
           <button class="undo" hidden>Undo</button>
           <button class="close" title="Dismiss">✕</button>
         </div>
@@ -1035,9 +1436,11 @@
     const btn = root.querySelector(".btn");
     const toast = root.querySelector(".toast");
     const msg = root.querySelector(".msg");
+    const hintBtn = root.querySelector(".hint");
     const undoBtn = root.querySelector(".undo");
     const closeBtn = root.querySelector(".close");
     let hideTimer = null;
+    let currentFocusPath = "";
 
     btn.addEventListener("click", async () => {
       if (btn.disabled) return;
@@ -1049,8 +1452,17 @@
       btn.innerHTML = original;
     });
 
-    undoBtn.addEventListener("click", () => {
-      undoFill();
+    hintBtn.addEventListener("click", () => {
+      try {
+        chrome?.runtime?.sendMessage?.({ type: "OPEN_OPTIONS", focus: currentFocusPath });
+      } catch {
+        // Ignore if runtime is unavailable.
+      }
+      toast.hidden = true;
+    });
+
+    undoBtn.addEventListener("click", async () => {
+      await undoFill();
       toast.hidden = true;
       updatePillVisibility();
     });
@@ -1064,25 +1476,34 @@
       btn,
       toast,
       msg,
+      hintBtn,
       undoBtn,
-      showToast(text, canUndo) {
+      showToast(text, canUndo, missingHint) {
         msg.textContent = text;
         undoBtn.hidden = !canUndo;
+        if (missingHint && missingHint.count) {
+          currentFocusPath = missingHint.firstPath || "";
+          hintBtn.textContent = `Complete (${missingHint.count})`;
+          hintBtn.hidden = false;
+        } else {
+          currentFocusPath = "";
+          hintBtn.hidden = true;
+        }
         toast.hidden = false;
         host.style.display = "block";
         clearTimeout(hideTimer);
         hideTimer = setTimeout(() => {
           toast.hidden = true;
           updatePillVisibility();
-        }, canUndo ? 12000 : 4000);
+        }, canUndo ? 12000 : 5000);
       },
     };
   }
 
-  function showToast(text, canUndo) {
+  function showToast(text, canUndo, missingHint) {
     if (!TOP) return;
     createWidget();
-    if (widget) widget.showToast(text, canUndo);
+    if (widget) widget.showToast(text, canUndo, missingHint);
   }
 
   function updatePillVisibility() {
@@ -1128,10 +1549,80 @@
     state.loaded = true;
   }
 
+  function deepActiveElement() {
+    let cur = document.activeElement;
+    while (cur && cur.shadowRoot && cur.shadowRoot.activeElement) {
+      cur = cur.shadowRoot.activeElement;
+    }
+    return cur;
+  }
+
+  function resolveEditableTarget(raw) {
+    if (!raw || !raw.isConnected) return null;
+    if (raw.tagName === "LABEL" && raw.control) return raw.control;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(raw.tagName) || raw.isContentEditable) return raw;
+    return raw.querySelector?.("input, textarea, select") || null;
+  }
+
+  async function fillFocusedField(fieldKey, value) {
+    await ensureData();
+    currentSite = activeSite();
+    const target =
+      resolveEditableTarget(lastContextEl) || resolveEditableTarget(deepActiveElement());
+    if (!target || target.disabled || target.readOnly) return { ok: false, reason: "no-target" };
+
+    const def = DEF_BY_KEY.get(fieldKey) || null;
+    let ok = false;
+
+    if (target.tagName === "SELECT") {
+      ok = fillSelectValue(target, def, value);
+    } else if (isCombobox(target)) {
+      ok = await tryCombobox(target, String(value));
+    } else if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") {
+      const text = def ? scaleMoney(target, String(value)) : String(value);
+      ok = fillText(target, text);
+    } else if (target.isContentEditable) {
+      undoEntries.push({ kind: "contenteditable", el: target, prev: target.textContent });
+      target.textContent = String(value);
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+      ok = true;
+    }
+
+    if (ok) {
+      highlight(target);
+      if (TOP) showToast(`Filled ${def ? def.label : fieldKey}`, true, null);
+    }
+    return { ok };
+  }
+
+  document.addEventListener(
+    "contextmenu",
+    (e) => {
+      const path = typeof e.composedPath === "function" ? e.composedPath() : null;
+      lastContextEl = (path && path[0]) || e.target;
+    },
+    true
+  );
+
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-    if (!msg || msg.type !== "AUTOFILL") return false;
-    runFill().then((result) => sendResponse(result));
-    return true;
+    if (!msg || typeof msg !== "object") return false;
+    if (msg.type === "AUTOFILL") {
+      runFill().then((result) => sendResponse(result));
+      return true;
+    }
+    if (msg.type === "GET_LAST_REPORT") {
+      sendResponse(state.lastReport);
+      return false;
+    }
+    if (msg.type === "GET_PAGE_META") {
+      sendResponse(extractJobMetadata());
+      return false;
+    }
+    if (msg.type === "FILL_FOCUSED") {
+      fillFocusedField(msg.fieldKey, msg.value).then((result) => sendResponse(result));
+      return true;
+    }
+    return false;
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {

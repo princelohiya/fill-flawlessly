@@ -3,7 +3,7 @@
   "name": "FormPilot — Job Application Autofill",
   "version": "1.1.0",
   "description": "One-click autofill for job application forms: name, contact, links, common dropdowns and resume attach.",
-  "permissions": ["storage", "unlimitedStorage"],
+  "permissions": ["storage", "unlimitedStorage", "contextMenus"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "src/background.js"

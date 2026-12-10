@@ -242,3 +242,118 @@ test("overwriteFilled lets the fill replace existing values", async () => {
   await fill();
   assert.equal(doc.getElementById("fname").value, "Aarav");
 });
+
+test("returns a fill report with filled, missingProfile and unmatched fields", async () => {
+  const html = `<!doctype html><html><head><title>Frontend Engineer - Acme Corp</title></head><body><form>
+    <label for="fname">First name</label><input id="fname" />
+    <label for="gh">GitHub profile</label><input id="gh" />
+    <label for="heard">How did you hear about us?</label><input id="heard" />
+    <label for="cv">Upload resume</label><input id="cv" type="file" accept=".pdf" />
+  </form></body></html>`;
+
+  const { fill, sendMessage, widget, runtimeMessages } = setupContent({
+    html,
+    profile: { basics: { firstName: "Aarav" } },
+  });
+
+  const result = await fill();
+  assert.equal(result.filled, 1);
+  assert.equal(result.report.filled.length, 1);
+  assert.equal(result.report.filled[0].key, "firstName");
+
+  const missingPaths = result.report.missingProfile.map((m) => m.path);
+  assert.ok(missingPaths.includes("links.github"), "should report missing GitHub profile field");
+  assert.ok(missingPaths.includes("resume"), "should report missing resume");
+
+  assert.equal(result.report.unmatched.length, 1);
+  assert.equal(result.report.unmatched[0].fieldLabel, "How did you hear about us?");
+
+  const hintBtn = widget().shadowRoot.querySelector(".hint");
+  assert.equal(hintBtn.hidden, false);
+  hintBtn.click();
+  assert.equal(runtimeMessages.length, 1);
+  assert.equal(runtimeMessages[0].type, "OPEN_OPTIONS");
+  assert.equal(runtimeMessages[0].focus, "links.github");
+
+  const last = await sendMessage({ type: "GET_LAST_REPORT" });
+  assert.equal(last.missingProfile.length, 2);
+});
+
+test("context menu fill targets the right-clicked element and supports undo", async () => {
+  const html = `<!doctype html><html><body><form>
+    <label for="custom">Special reference link</label><input id="custom" />
+    <label for="role">Decision</label>
+    <select id="role"><option value="">Choose</option><option value="Yes">Yes</option><option value="No">No</option></select>
+  </form></body></html>`;
+
+  const { doc, window, sendMessage, widget } = setupContent({
+    html,
+    profile: BASE_PROFILE,
+  });
+
+  const custom = doc.getElementById("custom");
+  custom.dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true }));
+  const res1 = await sendMessage({
+    type: "FILL_FOCUSED",
+    fieldKey: "linkedin",
+    value: "https://linkedin.com/in/aarav",
+  });
+  assert.equal(res1.ok, true);
+  assert.equal(custom.value, "https://linkedin.com/in/aarav");
+
+  widget().shadowRoot.querySelector(".undo").click();
+  assert.equal(custom.value, "", "undo should clear context-filled input");
+
+  const sel = doc.getElementById("role");
+  sel.dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true }));
+  const res2 = await sendMessage({
+    type: "FILL_FOCUSED",
+    fieldKey: "willingRelocate",
+    value: "Yes",
+  });
+  assert.equal(res2.ok, true);
+  assert.equal(sel.value, "Yes");
+});
+
+test("logs filled applications locally, deduplicates multi-step fills, and removes on undo", async () => {
+  const html = `<!doctype html><html><head><title>Staff Engineer at BetaLabs</title></head><body><form>
+    <label for="fname">First name</label><input id="fname" />
+  </form></body></html>`;
+
+  const { fill, store, widget } = setupContent({
+    html,
+    url: "https://jobs.example.com/apply/123?utm_source=linkedin",
+    profile: BASE_PROFILE,
+  });
+
+  await fill();
+  assert.equal(store.store.applicationLog.length, 1);
+  assert.equal(store.store.applicationLog[0].jobTitle, "Staff Engineer");
+  assert.equal(store.store.applicationLog[0].company, "BetaLabs");
+  assert.equal(store.store.applicationLog[0].status, "Applied");
+
+  // Second fill on same posting (with different UTM param) updates instead of duplicating.
+  await fill();
+  assert.equal(store.store.applicationLog.length, 1);
+
+  // Undo removes the newly created log entry.
+  const firstRun = setupContent({
+    html,
+    url: "https://jobs.example.com/apply/999",
+    profile: BASE_PROFILE,
+  });
+  await firstRun.fill();
+  assert.equal(firstRun.store.store.applicationLog.length, 1);
+  firstRun.widget().shadowRoot.querySelector(".undo").click();
+  await wait(20);
+  assert.equal(firstRun.store.store.applicationLog.length, 0);
+
+  // Respects trackApplications: false.
+  const disabledRun = setupContent({
+    html,
+    profile: BASE_PROFILE,
+    settings: { trackApplications: false },
+  });
+  await disabledRun.fill();
+  assert.equal(disabledRun.store.store.applicationLog.length, 0);
+});

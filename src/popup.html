@@ -12,10 +12,13 @@
         --soft: #eef2ff;
         --ok: #047857;
         --warn: #b45309;
+        --warn-bg: #fffbeb;
+        --warn-line: #fde68a;
+        --panel: #f9fafb;
       }
       * { box-sizing: border-box; }
       body {
-        width: 320px;
+        width: 344px;
         margin: 0;
         padding: 16px;
         font: 13px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -65,18 +68,118 @@
       .status { margin-top: 10px; min-height: 18px; font-size: 12px; color: var(--muted); }
       .status.ok { color: var(--ok); }
       .status.warn { color: var(--warn); }
+      .report {
+        margin-top: 10px;
+        margin-bottom: 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 10px;
+        background: var(--panel);
+        font-size: 12px;
+      }
+      .report[hidden] { display: none; }
+      .report-stats {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .stat-pill {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .stat-pill.warn {
+        background: var(--warn-bg);
+        border-color: var(--warn-line);
+        color: var(--warn);
+      }
+      .missing-box {
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-line);
+        border-radius: 7px;
+        padding: 8px;
+        margin-bottom: 8px;
+      }
+      .missing-title {
+        font-weight: 600;
+        color: var(--warn);
+        margin-bottom: 4px;
+        font-size: 11.5px;
+      }
+      .missing-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+      }
+      .missing-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .missing-item span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .mini-link {
+        background: none;
+        border: 0;
+        padding: 0;
+        color: var(--accent);
+        font: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 0 0 auto;
+      }
+      .mini-link:hover { text-decoration: underline; }
+      details.report-details summary {
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .report-sub {
+        margin: 6px 0 2px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .04em;
+      }
+      .report-ul {
+        margin: 0;
+        padding-left: 16px;
+        color: var(--ink);
+        max-height: 96px;
+        overflow-y: auto;
+      }
       .toggle {
         display: flex;
         align-items: center;
         gap: 8px;
-        margin-top: 12px;
+        margin-top: 10px;
         font-size: 12px;
         color: var(--ink);
         cursor: pointer;
       }
-      .link {
-        display: block;
+      .footer-links {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
         margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .link {
         background: none;
         border: 0;
         padding: 0;
@@ -90,21 +193,45 @@
     </style>
   </head>
   <body>
-    <h1>⚡ FormPilot <span class="badge">v1</span></h1>
+    <h1>⚡ FormPilot <span class="badge" id="versionBadge">v1.1.0</span></h1>
     <p class="sub">Autofill the job application on this tab.</p>
 
     <button id="fill" class="primary">Fill this form</button>
     <div id="status" class="status"></div>
 
+    <div id="reportBox" class="report" hidden>
+      <div id="reportStats" class="report-stats"></div>
+      <div id="missingBox" class="missing-box" hidden>
+        <div class="missing-title">Missing in your profile (matched on page)</div>
+        <ul id="missingList" class="missing-list"></ul>
+      </div>
+      <details id="reportDetails" class="report-details" hidden>
+        <summary>Field breakdown</summary>
+        <div id="filledSection" hidden>
+          <div class="report-sub">Filled</div>
+          <ul id="filledList" class="report-ul"></ul>
+        </div>
+        <div id="unmatchedSection" hidden>
+          <div class="report-sub">Unmatched on page (right-click to fill)</div>
+          <ul id="unmatchedList" class="report-ul"></ul>
+        </div>
+      </details>
+    </div>
+
     <div class="row"><span>Profile</span><span id="profileStatus">…</span></div>
     <div class="row"><span>Resume</span><span id="resumeStatus">…</span></div>
+    <div class="row"><span>Applications</span><span id="logStatus">0 logged</span></div>
 
     <label class="toggle">
       <input type="checkbox" id="showButton" />
       Show floating button on pages
     </label>
 
-    <button id="edit" class="link">Edit profile &amp; resume →</button>
+    <div class="footer-links">
+      <button id="edit" class="link">Edit profile &amp; resume →</button>
+      <button id="openTracker" class="link">Tracker →</button>
+      <button id="logCurrent" class="link">+ Log page</button>
+    </div>
 
     <script src="popup.js"></script>
   </body>

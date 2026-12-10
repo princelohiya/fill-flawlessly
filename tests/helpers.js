@@ -14,6 +14,9 @@ function stubVisibility(window) {
   window.Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
     return { x: 0, y: 0, width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 };
   };
+  if (!window.Element.prototype.scrollIntoView) {
+    window.Element.prototype.scrollIntoView = function scrollIntoView() {};
+  }
 }
 
 function memoryStore(initial) {
@@ -42,7 +45,14 @@ function memoryStore(initial) {
   };
 }
 
-function setupContent({ html, url = "https://example.com/apply", profile = {}, settings = {}, resume = null }) {
+function setupContent({
+  html,
+  url = "https://example.com/apply",
+  profile = {},
+  settings = {},
+  resume = null,
+  applicationLog = [],
+}) {
   const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
   const { window } = dom;
   stubVisibility(window);
@@ -70,36 +80,56 @@ function setupContent({ html, url = "https://example.com/apply", profile = {}, s
     }
   };
 
-  const store = memoryStore({ profile, settings, resume });
+  const store = memoryStore({ profile, settings, resume, applicationLog });
   const listeners = [];
+  const runtimeMessages = [];
   window.chrome = {
     storage: {
       local: { get: store.get, set: store.set, remove: store.remove },
       onChanged: { addListener() {} },
     },
-    runtime: { onMessage: { addListener: (fn) => listeners.push(fn) } },
+    runtime: {
+      onMessage: { addListener: (fn) => listeners.push(fn) },
+      sendMessage: async (msg) => {
+        runtimeMessages.push(msg);
+        return { ok: true };
+      },
+    },
   };
 
   window.eval(read("src/content.js"));
 
-  const fill = () =>
+  const sendMessage = (msg) =>
     new Promise((resolve) => {
       let answered = false;
       for (const fn of listeners) {
-        fn({ type: "AUTOFILL" }, {}, (result) => {
+        const ret = fn(msg, {}, (result) => {
           if (answered) return;
           answered = true;
           resolve(result);
         });
+        if (ret === false && !answered) {
+          // Listener responded synchronously or declined.
+        }
       }
+      setTimeout(() => {
+        if (!answered) resolve(undefined);
+      }, 20);
     });
 
+  const fill = () => sendMessage({ type: "AUTOFILL" });
   const widget = () => window.document.getElementById("__formpilot_host");
 
-  return { dom, window, doc: window.document, fill, store, widget };
+  return { dom, window, doc: window.document, fill, sendMessage, store, widget, runtimeMessages };
 }
 
-function setupOptions({ profile = {}, settings = {}, resume = null, url = "https://example.com/options" } = {}) {
+function setupOptions({
+  profile = {},
+  settings = {},
+  resume = null,
+  applicationLog = [],
+  url = "https://example.com/options",
+} = {}) {
   const dom = new JSDOM(read("src/options.html"), {
     url,
     runScripts: "outside-only",
@@ -108,11 +138,14 @@ function setupOptions({ profile = {}, settings = {}, resume = null, url = "https
   const { window } = dom;
   stubVisibility(window);
 
-  const store = memoryStore({ profile, settings, resume });
+  const store = memoryStore({ profile, settings, resume, applicationLog });
   window.chrome = {
     storage: {
       local: { get: store.get, set: store.set, remove: store.remove },
       onChanged: { addListener() {} },
+    },
+    runtime: {
+      getManifest: () => ({ version: "1.1.0" }),
     },
     tabs: { create() {} },
   };
@@ -136,6 +169,47 @@ function setupOptions({ profile = {}, settings = {}, resume = null, url = "https
   return { dom, window, doc: window.document, store };
 }
 
+function setupPopup({
+  profile = {},
+  settings = {},
+  resume = null,
+  applicationLog = [],
+  tab = { id: 1, url: "https://boards.greenhouse.io/acme/jobs/1", title: "Engineer at Acme" },
+  onTabMessage = async () => null,
+} = {}) {
+  const dom = new JSDOM(read("src/popup.html"), {
+    url: "https://example.com/popup.html",
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+  });
+  const { window } = dom;
+  stubVisibility(window);
+
+  const store = memoryStore({ profile, settings, resume, applicationLog });
+  const runtimeMessages = [];
+  window.chrome = {
+    storage: {
+      local: { get: store.get, set: store.set, remove: store.remove },
+    },
+    tabs: {
+      query: async () => [tab],
+      sendMessage: async (tabId, msg) => onTabMessage(tabId, msg),
+    },
+    runtime: {
+      getManifest: () => ({ version: "1.1.0" }),
+      openOptionsPage: () => runtimeMessages.push({ type: "OPEN_OPTIONS_PAGE" }),
+      sendMessage: async (msg) => {
+        runtimeMessages.push(msg);
+        return { ok: true };
+      },
+    },
+  };
+
+  window.eval(read("src/popup.js"));
+  window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
+  return { dom, window, doc: window.document, store, runtimeMessages };
+}
+
 const wait = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 
-module.exports = { read, setupContent, setupOptions, wait };
+module.exports = { read, setupContent, setupOptions, setupPopup, wait };

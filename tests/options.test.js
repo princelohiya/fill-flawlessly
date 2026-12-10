@@ -133,3 +133,79 @@ test("theme select persists and applies", async () => {
 function documentTheme(doc) {
   return doc.documentElement.getAttribute("data-theme");
 }
+
+test("application log renders, updates status/notes, adds manual entries and exports CSV", async () => {
+  const sampleLog = [
+    {
+      id: "app_1",
+      url: "https://boards.greenhouse.io/acme/jobs/1",
+      normalizedUrl: "https://boards.greenhouse.io/acme/jobs/1",
+      host: "boards.greenhouse.io",
+      company: "Acme Corp",
+      jobTitle: "Frontend Engineer",
+      status: "Applied",
+      fieldsFilled: 6,
+      resumeName: "Aarav.pdf",
+      notes: "",
+      createdAt: "2026-12-01T10:00:00.000Z",
+      updatedAt: "2026-12-01T10:00:00.000Z",
+    },
+  ];
+
+  const { doc, window, store } = setupOptions({
+    profile: SAVED_PROFILE,
+    applicationLog: sampleLog,
+    url: "https://example.com/options#tracker",
+  });
+  await wait(20);
+
+  assert.equal(doc.getElementById("trackerView").hidden, false);
+  assert.equal(doc.getElementById("profileView").hidden, true);
+  assert.equal(doc.getElementById("statTotal").textContent, "1");
+  assert.equal(doc.getElementById("statApplied").textContent, "1");
+
+  const statusSel = doc.querySelector(".log-status");
+  statusSel.value = "Interviewing";
+  statusSel.dispatchEvent(new window.Event("change"));
+  await wait(20);
+  assert.equal(store.store.applicationLog[0].status, "Interviewing");
+  assert.equal(doc.getElementById("statInterviewing").textContent, "1");
+
+  const notesInput = doc.querySelector(".log-notes");
+  notesInput.value = "Recruiter call Friday";
+  notesInput.dispatchEvent(new window.Event("change"));
+  await wait(20);
+  assert.equal(store.store.applicationLog[0].notes, "Recruiter call Friday");
+
+  doc.getElementById("logAddToggle").click();
+  doc.getElementById("logNewCompany").value = "BetaLabs";
+  doc.getElementById("logNewTitle").value = "UI Engineer";
+  doc.getElementById("logNewUrl").value = "https://betalabs.io/jobs/2";
+  doc.getElementById("logAddForm").dispatchEvent(new window.Event("submit"));
+  await wait(20);
+  assert.equal(store.store.applicationLog.length, 2);
+
+  let csvClicked = false;
+  window.HTMLAnchorElement.prototype.click = function click() {
+    csvClicked = true;
+    assert.match(this.download, /^formpilot-applications-\d{4}-\d{2}-\d{2}\.csv$/);
+  };
+  doc.getElementById("logExportCsv").click();
+  assert.equal(csvClicked, true);
+
+  doc.getElementById("logClear").click();
+  await wait(20);
+  assert.equal(store.store.applicationLog.length, 0);
+});
+
+test("focus query param switches to profile tab and focuses missing field", async () => {
+  const { doc } = setupOptions({
+    profile: SAVED_PROFILE,
+    url: "https://example.com/options?focus=links.github",
+  });
+  await wait(20);
+
+  assert.equal(doc.getElementById("profileView").hidden, false);
+  assert.equal(doc.activeElement.id, "links.github");
+  assert.equal(doc.getElementById("links.github").classList.contains("focus-ring"), true);
+});

@@ -18,7 +18,8 @@
 
 | Permission | Reason |
 | --- | --- |
-| `storage` / `unlimitedStorage` | Save your profile, settings and resume locally. `unlimitedStorage` is only needed so a resume PDF larger than the default quota can be stored. |
+| `storage` / `unlimitedStorage` | Save your profile, settings, resume and local application log locally. `unlimitedStorage` is only needed so a resume PDF larger than the default quota can be stored. |
+| `contextMenus` | Adds the “FormPilot — Fill field” right-click menu on editable inputs so you can insert a single saved value into an unrecognized field. |
 | `<all_urls>` (host access) | The floating “Fill form” button and keyboard shortcut must work on any job board or career page, which cannot be predicted in advance. Used only to read form fields and write your saved values into them. |
 | `commands` (Alt+Shift+F) | Optional keyboard shortcut to trigger a fill. |
 | `tabs` (implicit in `chrome.tabs` usage) | Send the fill request to the active tab and open this settings page. |

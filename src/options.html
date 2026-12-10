@@ -19,8 +19,16 @@
         <span class="mark">⚡</span>
         <span class="name">FormPilot</span>
         <span class="tag">Autofill profile</span>
+        <nav class="nav-tabs" aria-label="Options sections">
+          <button type="button" class="nav-tab active" id="tabProfile" data-tab="profile">
+            Profile
+          </button>
+          <button type="button" class="nav-tab" id="tabTracker" data-tab="tracker">
+            Application Log <span class="tab-count" id="logBadge">0</span>
+          </button>
+        </nav>
       </div>
-      <div class="actions">
+      <div class="actions" id="profileActions">
         <input
           id="search"
           class="search"
@@ -35,102 +43,187 @@
     </header>
 
     <main class="page">
-      <p class="lede">
-        Everything stays in this browser profile (<code>chrome.storage.local</code>). Nothing is
-        sent anywhere. Fill once, then use the floating button on any application form.
-      </p>
+      <div id="profileView">
+        <p class="lede">
+          Everything stays in this browser profile (<code>chrome.storage.local</code>). Nothing is
+          sent anywhere. Fill once, then use the floating button on any application form.
+        </p>
 
-      <section class="card" id="backupCard" data-static>
-        <div class="card-head">
-          <h2>Backup</h2>
-          <p class="hint">
-            Move this profile to another computer, or keep a copy before reinstalling. The file
-            contains your profile, settings and resume.
-          </p>
-        </div>
-        <div class="resume-row">
-          <button type="button" class="btn-secondary" id="backupExport">Export backup</button>
-          <input type="file" id="backupInput" accept=".json,application/json" hidden />
-          <button type="button" class="btn-ghost" id="backupImport">Import backup</button>
-          <span id="backupMeta" class="hint"></span>
-        </div>
-      </section>
-
-      <form id="profileForm" autocomplete="off">
-        <p id="noResults" class="no-results" hidden>No profile fields match that search.</p>
-        <div id="sections"></div>
-
-        <section class="card">
+        <section class="card" id="backupCard" data-static>
           <div class="card-head">
-            <h2>Resume</h2>
-            <p class="hint">Attached automatically to applications that have a resume upload.</p>
+            <h2>Backup</h2>
+            <p class="hint">
+              Move this profile to another computer, or keep a copy before reinstalling. The file
+              contains your profile, settings, resume and application log.
+            </p>
           </div>
           <div class="resume-row">
-            <input type="file" id="resumeInput" accept=".pdf,.doc,.docx,application/pdf" hidden />
-            <label class="btn-secondary" for="resumeInput" id="resumePick">Choose resume file</label>
-            <div class="resume-info">
-              <strong id="resumeName">No resume attached</strong>
-              <span id="resumeMeta" class="hint">PDF recommended. Stored locally.</span>
-            </div>
-            <button type="button" class="btn-ghost danger" id="resumeClear" hidden>Remove</button>
+            <button type="button" class="btn-secondary" id="backupExport">Export backup</button>
+            <input type="file" id="backupInput" accept=".json,application/json" hidden />
+            <button type="button" class="btn-ghost" id="backupImport">Import backup</button>
+            <span id="backupMeta" class="hint"></span>
           </div>
         </section>
+
+        <form id="profileForm" autocomplete="off">
+          <p id="noResults" class="no-results" hidden>No profile fields match that search.</p>
+          <div id="sections"></div>
+
+          <section class="card" id="resumeCard" data-static>
+            <div class="card-head">
+              <h2>Resume</h2>
+              <p class="hint">Attached automatically to applications that have a resume upload.</p>
+            </div>
+            <div class="resume-row">
+              <input type="file" id="resumeInput" accept=".pdf,.doc,.docx,application/pdf" hidden />
+              <label class="btn-secondary" for="resumeInput" id="resumePick">Choose resume file</label>
+              <div class="resume-info">
+                <strong id="resumeName">No resume attached</strong>
+                <span id="resumeMeta" class="hint">PDF recommended. Stored locally.</span>
+              </div>
+              <button type="button" class="btn-ghost danger" id="resumeClear" hidden>Remove</button>
+            </div>
+          </section>
+
+          <section class="card" data-static>
+            <div class="card-head">
+              <h2>Behaviour</h2>
+              <p class="hint">How the filler behaves on pages.</p>
+            </div>
+            <div class="toggles">
+              <label class="switch-row">
+                <input type="checkbox" id="showFloatingButton" />
+                <span>
+                  <strong>Show floating “Fill form” button</strong>
+                  <em>Appears on pages that contain form fields.</em>
+                </span>
+              </label>
+              <label class="switch-row">
+                <input type="checkbox" id="overwriteFilled" />
+                <span>
+                  <strong>Overwrite fields that already have text</strong>
+                  <em>Off by default so it never clobbers something you typed.</em>
+                </span>
+              </label>
+              <label class="switch-row">
+                <input type="checkbox" id="attachResume" />
+                <span>
+                  <strong>Attach resume automatically</strong>
+                  <em>Only fills the file input that looks like a resume/CV upload.</em>
+                </span>
+              </label>
+              <label class="switch-row">
+                <input type="checkbox" id="highlightFilled" />
+                <span>
+                  <strong>Briefly highlight filled fields</strong>
+                  <em>Lets you spot what changed before submitting.</em>
+                </span>
+              </label>
+              <label class="switch-row">
+                <input type="checkbox" id="trackApplications" />
+                <span>
+                  <strong>Log filled applications locally</strong>
+                  <em>Records company, role, date and URL in the Application Log tab. Never leaves your browser.</em>
+                </span>
+              </label>
+              <label class="switch-row">
+                <span>
+                  <strong>Theme</strong>
+                  <em>Applies to this settings page.</em>
+                </span>
+                <select id="theme" class="theme-select">
+                  <option value="system">Match system</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+            </div>
+            <p class="shortcut">
+              Keyboard shortcut: <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>
+              <a href="#" id="shortcutLink">change</a>
+            </p>
+          </section>
+        </form>
+      </div>
+
+      <section id="trackerView" hidden>
+        <p class="lede">
+          Local history of job applications you autofilled or logged manually. Stored strictly in
+          <code>chrome.storage.local</code>.
+        </p>
+
+        <div class="tracker-stats" id="trackerStats">
+          <div class="stat-card"><strong id="statTotal">0</strong><span>Total</span></div>
+          <div class="stat-card"><strong id="statApplied">0</strong><span>Applied</span></div>
+          <div class="stat-card"><strong id="statInterviewing">0</strong><span>Interviewing</span></div>
+          <div class="stat-card"><strong id="statOffers">0</strong><span>Offers</span></div>
+        </div>
 
         <section class="card">
-          <div class="card-head">
-            <h2>Behaviour</h2>
-            <p class="hint">How the filler behaves on pages.</p>
+          <div class="tracker-toolbar">
+            <input
+              id="logSearch"
+              class="search tracker-search"
+              type="search"
+              placeholder="Filter company, role, notes…"
+              aria-label="Filter applications"
+              autocomplete="off"
+            />
+            <select id="logStatusFilter" class="tracker-select" aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              <option value="Saved">Saved</option>
+              <option value="Applied">Applied</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <div class="tracker-buttons">
+              <button type="button" class="btn-secondary" id="logAddToggle">+ Add entry</button>
+              <button type="button" class="btn-ghost" id="logExportCsv">Export CSV</button>
+              <button type="button" class="btn-ghost danger" id="logClear">Clear log</button>
+            </div>
           </div>
-          <div class="toggles">
-            <label class="switch-row">
-              <input type="checkbox" id="showFloatingButton" />
-              <span>
-                <strong>Show floating “Fill form” button</strong>
-                <em>Appears on pages that contain form fields.</em>
-              </span>
-            </label>
-            <label class="switch-row">
-              <input type="checkbox" id="overwriteFilled" />
-              <span>
-                <strong>Overwrite fields that already have text</strong>
-                <em>Off by default so it never clobbers something you typed.</em>
-              </span>
-            </label>
-            <label class="switch-row">
-              <input type="checkbox" id="attachResume" />
-              <span>
-                <strong>Attach resume automatically</strong>
-                <em>Only fills the file input that looks like a resume/CV upload.</em>
-              </span>
-            </label>
-            <label class="switch-row">
-              <input type="checkbox" id="highlightFilled" />
-              <span>
-                <strong>Briefly highlight filled fields</strong>
-                <em>Lets you spot what changed before submitting.</em>
-              </span>
-            </label>
-            <label class="switch-row">
-              <span>
-                <strong>Theme</strong>
-                <em>Applies to this settings page.</em>
-              </span>
-              <select id="theme" class="theme-select">
-                <option value="system">Match system</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </select>
-            </label>
-          </div>
-          <p class="shortcut">
-            Keyboard shortcut: <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>
-            <a href="#" id="shortcutLink">change</a>
+
+          <form id="logAddForm" class="log-add-form" hidden>
+            <div class="grid">
+              <div class="tracker-field">
+                <label for="logNewCompany">Company</label>
+                <input id="logNewCompany" type="text" placeholder="Acme Corp" required />
+              </div>
+              <div class="tracker-field">
+                <label for="logNewTitle">Role / job title</label>
+                <input id="logNewTitle" type="text" placeholder="Frontend Engineer" required />
+              </div>
+              <div class="tracker-field">
+                <label for="logNewUrl">Job URL</label>
+                <input id="logNewUrl" type="url" placeholder="https://…" />
+              </div>
+              <div class="tracker-field">
+                <label for="logNewStatus">Status</label>
+                <select id="logNewStatus">
+                  <option value="Applied">Applied</option>
+                  <option value="Saved">Saved</option>
+                  <option value="Interviewing">Interviewing</option>
+                  <option value="Offer">Offer</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+            <div class="log-add-actions">
+              <button type="submit" class="btn-primary">Save entry</button>
+              <button type="button" class="btn-ghost" id="logAddCancel">Cancel</button>
+            </div>
+          </form>
+
+          <p id="logEmpty" class="no-results" hidden>
+            No applications logged yet. Autofill a job application or click “+ Add entry”.
           </p>
+          <div id="logList" class="log-list"></div>
         </section>
-      </form>
+      </section>
 
       <footer class="footer">
-        <span>FormPilot v1 — local-only autofill.</span>
+        <span id="versionFooter">FormPilot — local-only autofill.</span>
         <span id="fieldCount"></span>
       </footer>
     </main>

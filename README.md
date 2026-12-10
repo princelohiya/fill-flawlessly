@@ -21,16 +21,20 @@ No API keys, accounts or network calls — everything lives in `chrome.storage.l
 
 ## Use it
 
-Three equivalent triggers:
+Three equivalent triggers (plus right-click single-field fill):
 
 - Click the floating **⚡ Fill form** button (bottom-right) — it only appears on pages that
   contain form fields.
-- Click the FormPilot toolbar icon → **Fill this form**.
+- Click the FormPilot toolbar icon → **Fill this form** (also shows a Fill Report with missing
+  profile hints and unmatched fields).
 - Press **Alt + Shift + F** anywhere (remap at `chrome://extensions/shortcuts`).
+- Right-click any editable input → **FormPilot — Fill field** to insert a specific saved value.
 
 The button stays visible across multi-step flows (LinkedIn Easy Apply, Naukri's multi-page
 forms), so just click it again on each step. After filling, a toast reports how many fields
-were filled and offers **Undo** to restore the previous values.
+were filled, flags any matched fields missing from your profile, and offers **Undo** to restore
+the previous values. Filled applications are also recorded locally in the **Application Log** tab
+on the options page (with status tracking, notes, and CSV export).
 
 ## What it fills
 
