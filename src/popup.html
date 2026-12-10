@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FormPilot</title>
+    <style>
+      :root {
+        --ink: #111827;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --accent: #4f46e5;
+        --soft: #eef2ff;
+        --ok: #047857;
+        --warn: #b45309;
+      }
+      * { box-sizing: border-box; }
+      body {
+        width: 320px;
+        margin: 0;
+        padding: 16px;
+        font: 13px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        color: var(--ink);
+        background: #fff;
+      }
+      h1 {
+        font-size: 15px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .badge {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: var(--soft);
+        padding: 2px 6px;
+        border-radius: 999px;
+      }
+      .sub { color: var(--muted); margin: 4px 0 14px; font-size: 12px; }
+      button.primary {
+        width: 100%;
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 12px;
+        background: var(--accent);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary:hover { background: #4338ca; }
+      button.primary:disabled { background: #a5b4fc; cursor: default; }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 7px 0;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+      }
+      .row span:last-child { color: var(--muted); text-align: right; }
+      .status { margin-top: 10px; min-height: 18px; font-size: 12px; color: var(--muted); }
+      .status.ok { color: var(--ok); }
+      .status.warn { color: var(--warn); }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .link {
+        display: block;
+        margin-top: 12px;
+        background: none;
+        border: 0;
+        padding: 0;
+        color: var(--accent);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+        text-align: left;
+      }
+      .link:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <h1>⚡ FormPilot <span class="badge">v1</span></h1>
+    <p class="sub">Autofill the job application on this tab.</p>
+
+    <button id="fill" class="primary">Fill this form</button>
+    <div id="status" class="status"></div>
+
+    <div class="row"><span>Profile</span><span id="profileStatus">…</span></div>
+    <div class="row"><span>Resume</span><span id="resumeStatus">…</span></div>
+
+    <label class="toggle">
+      <input type="checkbox" id="showButton" />
+      Show floating button on pages
+    </label>
+
+    <button id="edit" class="link">Edit profile &amp; resume →</button>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

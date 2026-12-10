@@ -1,0 +1,14 @@
+{
+  "name": "formpilot",
+  "version": "1.1.0",
+  "private": true,
+  "description": "FormPilot — job application autofill Chrome extension (no build step; this file is only for tests and packaging).",
+  "scripts": {
+    "test": "node --test tests/",
+    "icons": "node tools/make-icons.js",
+    "package": "node tools/package.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
