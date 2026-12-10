@@ -2,7 +2,7 @@
 
 ## Name
 
-FormPilot — Job Application Autofill
+Fill Flawlessly — Job Application Autofill
 
 ## Short description (132 char max)
 
@@ -16,7 +16,7 @@ Productivity → Tools
 
 Stop retyping the same details into every job application.
 
-FormPilot saves your profile once and fills job application forms from it — LinkedIn Easy Apply,
+Fill Flawlessly saves your profile once and fills job application forms from it — LinkedIn Easy Apply,
 Naukri, Wellfound, Instahyre, Google Forms, Typeform and company career pages.
 
 **What it fills**

@@ -78,20 +78,20 @@ test("background builds context menus from profile and dispatches FILL_FOCUSED t
   bg.listeners.installed.forEach((fn) => fn({ reason: "update" }));
   await wait(30);
 
-  const root = bg.menus.find((m) => m.id === "formpilot-root");
+  const root = bg.menus.find((m) => m.id === "fill-flawlessly-root");
   assert.ok(root, "root context menu created");
 
-  const fullNameItem = bg.menus.find((m) => m.id === "formpilot-field:fullName");
+  const fullNameItem = bg.menus.find((m) => m.id === "fill-flawlessly-field:fullName");
   assert.ok(fullNameItem);
   assert.equal(fullNameItem.enabled, true);
   assert.match(fullNameItem.title, /Aarav Sharma/);
 
-  const githubItem = bg.menus.find((m) => m.id === "formpilot-field:github");
+  const githubItem = bg.menus.find((m) => m.id === "fill-flawlessly-field:github");
   assert.ok(githubItem);
   assert.equal(githubItem.enabled, false);
 
   await bg.listeners.menuClicked[0](
-    { menuItemId: "formpilot-field:linkedin", frameId: 12 },
+    { menuItemId: "fill-flawlessly-field:linkedin", frameId: 12 },
     { id: 42 }
   );
   assert.equal(bg.sentTabMessages.length, 1);

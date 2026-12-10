@@ -1,4 +1,4 @@
-# FormPilot — job application autofill
+# Fill Flawlessly — job application autofill
 
 A tiny Chrome extension (Manifest V3, vanilla JS, no build step) that fills job application
 forms from a profile you save once: name, email, phone, location, LinkedIn/GitHub/portfolio
@@ -25,10 +25,10 @@ Three equivalent triggers (plus right-click single-field fill):
 
 - Click the floating **⚡ Fill form** button (bottom-right) — it only appears on pages that
   contain form fields.
-- Click the FormPilot toolbar icon → **Fill this form** (also shows a Fill Report with missing
+- Click the Fill Flawlessly toolbar icon → **Fill this form** (also shows a Fill Report with missing
   profile hints and unmatched fields).
 - Press **Alt + Shift + F** anywhere (remap at `chrome://extensions/shortcuts`).
-- Right-click any editable input → **FormPilot — Fill field** to insert a specific saved value.
+- Right-click any editable input → **Fill Flawlessly — Fill field** to insert a specific saved value.
 
 The button stays visible across multi-step flows (LinkedIn Easy Apply, Naukri's multi-page
 forms), so just click it again on each step. After filling, a toast reports how many fields
@@ -79,7 +79,7 @@ If a page still misbehaves, add its wording to the site's `aliases` list.
   letter or photo.
 - Filled fields are briefly outlined (optional) so you can review before submitting.
 
-Settings live in `chrome://extensions` → FormPilot → Extension options: floating button on/off,
+Settings live in `chrome://extensions` → Fill Flawlessly → Extension options: floating button on/off,
 overwrite fills, auto-attach resume, highlight fills, theme (system/light/dark), plus a search
 box that filters the profile fields by name.
 
@@ -87,7 +87,7 @@ box that filters the profile fields by name.
 
 The options page has **Export backup** / **Import backup**. The JSON file contains the profile,
 settings and resume, so you can move everything to another browser profile or machine.
-Importing replaces the current profile and accepts either a FormPilot backup or a bare profile
+Importing replaces the current profile and accepts either a Fill Flawlessly backup or a bare profile
 object; files without any profile section are rejected without touching your data.
 
 ## Development
@@ -97,8 +97,9 @@ packaging:
 
 ```bash
 npm install      # jsdom, dev only
-npm test         # 16 jsdom tests: matching, fills, dropdowns, undo, site handlers, options page
-npm run package  # builds dist/formpilot-<version>.zip for the Chrome Web Store
+npm test         # 25 jsdom tests: matching, fills, dropdowns, undo, site handlers, fill report,
+                 # context-menu fill, application log, options page, popup
+npm run package  # builds dist/fill-flawlessly-<version>.zip for the Chrome Web Store
 npm run icons    # regenerates icons/icon{16,32,48,128}.png
 ```
 
@@ -108,14 +109,16 @@ Store copy and permission justifications are in `store/listing.md`; the privacy 
 ## Structure
 
 ```
-manifest.json        MV3 manifest (storage, all-site content script, shortcut, icons)
+manifest.json        MV3 manifest (storage, contextMenus, all-site content script, shortcut, icons)
 icons/               generated PNG icons (16/32/48/128)
-src/background.js    keyboard shortcut + first-run options page
-src/content.js       field matching, site rules, filling, dropdown/range logic, floating button, undo
-src/options.html/css/js  profile, resume upload, backup, theme, search, behaviour settings
-src/popup.html/js    toolbar popup with fill trigger and profile status
+src/background.js    keyboard shortcut, context menus, first-run options page
+src/content.js       field matching, site rules, filling, dropdown/range logic, floating button,
+                     fill report, single-field fill, undo
+src/options.html/css/js  profile, resume upload, application log, backup, theme, search, behaviour settings
+src/popup.html/js    toolbar popup with fill trigger, fill report, profile status
 tests/               jsdom test suite (not shipped in the zip)
 tools/               icon generator + zip packager (not shipped)
+store/               Chrome Web Store listing copy (not shipped)
 ```
 
 ## Known limits

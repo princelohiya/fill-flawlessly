@@ -1,4 +1,4 @@
-/* Shared jsdom harness for the FormPilot tests. */
+/* Shared jsdom harness for the Fill Flawlessly tests. */
 const fs = require("fs");
 const path = require("path");
 const { JSDOM } = require("jsdom");
@@ -118,7 +118,7 @@ function setupContent({
     });
 
   const fill = () => sendMessage({ type: "AUTOFILL" });
-  const widget = () => window.document.getElementById("__formpilot_host");
+  const widget = () => window.document.getElementById("__fill-flawlessly_host");
 
   return { dom, window, doc: window.document, fill, sendMessage, store, widget, runtimeMessages };
 }
@@ -145,7 +145,7 @@ function setupOptions({
       onChanged: { addListener() {} },
     },
     runtime: {
-      getManifest: () => ({ version: "1.1.0" }),
+      getManifest: () => ({ version: "1.2.0" }),
     },
     tabs: { create() {} },
   };
@@ -161,7 +161,7 @@ function setupOptions({
 
   window.alert = () => {};
   window.confirm = () => true;
-  window.URL.createObjectURL = () => "blob:formpilot";
+  window.URL.createObjectURL = () => "blob:fill-flawlessly";
   window.URL.revokeObjectURL = () => {};
 
   window.eval(read("src/options.js"));
@@ -196,7 +196,7 @@ function setupPopup({
       sendMessage: async (tabId, msg) => onTabMessage(tabId, msg),
     },
     runtime: {
-      getManifest: () => ({ version: "1.1.0" }),
+      getManifest: () => ({ version: "1.2.0" }),
       openOptionsPage: () => runtimeMessages.push({ type: "OPEN_OPTIONS_PAGE" }),
       sendMessage: async (msg) => {
         runtimeMessages.push(msg);

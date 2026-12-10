@@ -1,4 +1,4 @@
-/* Builds dist/formpilot-<version>.zip for the Chrome Web Store (no dependencies). */
+/* Builds dist/fill-flawlessly-<version>.zip for the Chrome Web Store (no dependencies). */
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
@@ -99,7 +99,7 @@ function buildZip(entries) {
 }
 
 fs.mkdirSync(dist, { recursive: true });
-const outFile = path.join(dist, `formpilot-${manifest.version}.zip`);
+const outFile = path.join(dist, `fill-flawlessly-${manifest.version}.zip`);
 
 const entries = FILES.sort().map((rel) => ({
   name: rel.split(path.sep).join("/"),

@@ -1,4 +1,4 @@
-/* FormPilot service worker: keyboard shortcut, context menus, options navigation, first-run setup. */
+/* Fill Flawlessly service worker: keyboard shortcut, context menus, options navigation, first-run setup. */
 
 const MENU_GROUPS = [
   {
@@ -135,29 +135,29 @@ function rebuildContextMenus() {
       await removeAllMenus();
 
       await createMenuItem({
-        id: "formpilot-root",
-        title: "FormPilot — Fill field",
+        id: "fill-flawlessly-root",
+        title: "Fill Flawlessly — Fill field",
         contexts: ["editable"],
       });
 
       await createMenuItem({
-        id: "formpilot-fill-all",
-        parentId: "formpilot-root",
+        id: "fill-flawlessly-fill-all",
+        parentId: "fill-flawlessly-root",
         title: "⚡ Fill entire form",
         contexts: ["editable"],
       });
 
       await createMenuItem({
-        id: "formpilot-sep-top",
-        parentId: "formpilot-root",
+        id: "fill-flawlessly-sep-top",
+        parentId: "fill-flawlessly-root",
         type: "separator",
         contexts: ["editable"],
       });
 
       for (const group of MENU_GROUPS) {
         await createMenuItem({
-          id: `formpilot-group-${group.id}`,
-          parentId: "formpilot-root",
+          id: `fill-flawlessly-group-${group.id}`,
+          parentId: "fill-flawlessly-root",
           title: group.title,
           contexts: ["editable"],
         });
@@ -166,8 +166,8 @@ function rebuildContextMenus() {
           const val = resolveFieldValue(profile, field.key);
           const title = val ? `${field.label}: ${previewText(val)}` : `${field.label} (empty)`;
           await createMenuItem({
-            id: `formpilot-field:${field.key}`,
-            parentId: `formpilot-group-${group.id}`,
+            id: `fill-flawlessly-field:${field.key}`,
+            parentId: `fill-flawlessly-group-${group.id}`,
             title,
             enabled: Boolean(val),
             contexts: ["editable"],
@@ -176,15 +176,15 @@ function rebuildContextMenus() {
       }
 
       await createMenuItem({
-        id: "formpilot-sep-bottom",
-        parentId: "formpilot-root",
+        id: "fill-flawlessly-sep-bottom",
+        parentId: "fill-flawlessly-root",
         type: "separator",
         contexts: ["editable"],
       });
 
       await createMenuItem({
-        id: "formpilot-open-options",
-        parentId: "formpilot-root",
+        id: "fill-flawlessly-open-options",
+        parentId: "fill-flawlessly-root",
         title: "Edit profile…",
         contexts: ["editable"],
       });
@@ -254,13 +254,13 @@ if (chrome.storage?.onChanged) {
 if (chrome.contextMenus?.onClicked) {
   chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     const id = String(info.menuItemId || "");
-    if (id === "formpilot-open-options") {
+    if (id === "fill-flawlessly-open-options") {
       await openOptionsTarget();
       return;
     }
     if (!tab || tab.id == null) return;
 
-    if (id === "formpilot-fill-all") {
+    if (id === "fill-flawlessly-fill-all") {
       try {
         await chrome.tabs.sendMessage(tab.id, { type: "AUTOFILL" });
       } catch {
@@ -269,8 +269,8 @@ if (chrome.contextMenus?.onClicked) {
       return;
     }
 
-    if (id.startsWith("formpilot-field:")) {
-      const fieldKey = id.slice("formpilot-field:".length);
+    if (id.startsWith("fill-flawlessly-field:")) {
+      const fieldKey = id.slice("fill-flawlessly-field:".length);
       const { profile = {} } = await chrome.storage.local.get("profile");
       const value = resolveFieldValue(profile, fieldKey);
       if (!value) return;

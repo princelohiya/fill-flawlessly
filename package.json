@@ -1,8 +1,8 @@
 {
-  "name": "formpilot",
-  "version": "1.1.0",
+  "name": "fill-flawlessly",
+  "version": "1.2.0",
   "private": true,
-  "description": "FormPilot — job application autofill Chrome extension (no build step; this file is only for tests and packaging).",
+  "description": "Fill Flawlessly — job application autofill Chrome extension (no build step; this file is only for tests and packaging).",
   "scripts": {
     "test": "node --test tests/",
     "icons": "node tools/make-icons.js",

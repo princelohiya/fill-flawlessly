@@ -334,7 +334,7 @@ async function exportBackup() {
     await chrome.storage.local.get(["profile", "settings", "resume", "applicationLog"]);
 
   const payload = {
-    app: "FormPilot",
+    app: "Fill Flawlessly",
     version: 2,
     exportedAt: new Date().toISOString(),
     profile,
@@ -347,7 +347,7 @@ async function exportBackup() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `formpilot-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `fill-flawlessly-backup-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -364,7 +364,7 @@ function readFileText(file) {
   });
 }
 
-// Accepts both a full FormPilot backup and a bare profile object.
+// Accepts both a full Fill Flawlessly backup and a bare profile object.
 function normalizeBackup(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return null;
 
@@ -400,7 +400,7 @@ function normalizeBackup(data) {
       size: Number(data.resume.size) || 0,
       dataUrl: data.resume.dataUrl,
     };
-  } else if (data.app === "FormPilot" && data.resume === null) {
+  } else if (data.app === "Fill Flawlessly" && data.resume === null) {
     resume = null;
   }
 
@@ -440,7 +440,7 @@ async function importBackup(file) {
 
   const payload = normalizeBackup(data);
   if (!payload) {
-    alert("That file doesn't look like a FormPilot backup — no profile sections found.");
+    alert("That file doesn't look like a Fill Flawlessly backup — no profile sections found.");
     return;
   }
 
@@ -632,7 +632,7 @@ function exportLogCsv() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `formpilot-applications-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `fill-flawlessly-applications-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -770,7 +770,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const manifest = chrome.runtime?.getManifest?.();
   if (manifest && manifest.version) {
-    $("#versionFooter").textContent = `FormPilot v${manifest.version} — local-only autofill.`;
+    $("#versionFooter").textContent = `Fill Flawlessly v${manifest.version} — local-only autofill.`;
   }
 
   render();

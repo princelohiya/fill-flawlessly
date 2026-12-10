@@ -1,7 +1,7 @@
-/* FormPilot content script — matches form fields to a saved profile and fills them. */
+/* Fill Flawlessly content script — matches form fields to a saved profile and fills them. */
 (() => {
-  if (window.__formPilotLoaded) return;
-  window.__formPilotLoaded = true;
+  if (window.__fillFlawlesslyLoaded) return;
+  window.__fillFlawlesslyLoaded = true;
 
   const TOP = window === window.top;
   const state = {
@@ -483,8 +483,8 @@
     const nodes = document.querySelectorAll("input, textarea, select");
     for (const el of nodes) {
       if (out.length >= 5000) break;
-      if (el.dataset.formpilotSkip !== undefined) continue;
-      if (el.closest("[data-formpilot-skip]")) continue;
+      if (el.dataset.fillFlawlesslySkip !== undefined) continue;
+      if (el.closest("[data-fill-flawlessly-skip]")) continue;
       if (el.disabled || el.readOnly) continue;
       const type = (el.getAttribute("type") || "text").toLowerCase();
       if (el.tagName === "INPUT") {
@@ -1390,10 +1390,10 @@
   function createWidget() {
     if (!TOP || widget) return;
     const host = document.createElement("div");
-    host.id = "__formpilot_host";
+    host.id = "__fill-flawlessly_host";
     host.style.cssText =
       "position:fixed;z-index:2147483647;right:20px;bottom:20px;display:none;";
-    host.setAttribute("data-formpilot-skip", "");
+    host.setAttribute("data-fill-flawlessly-skip", "");
 
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `
@@ -1426,7 +1426,7 @@
           <button class="undo" hidden>Undo</button>
           <button class="close" title="Dismiss">✕</button>
         </div>
-        <button class="btn" title="FormPilot: autofill this form (Alt+Shift+F)">
+        <button class="btn" title="Fill Flawlessly: autofill this form (Alt+Shift+F)">
           <span aria-hidden="true">⚡</span> Fill form
         </button>
       </div>`;

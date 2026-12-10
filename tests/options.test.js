@@ -66,7 +66,7 @@ test("exports a backup file", async () => {
   let clicked = false;
   window.HTMLAnchorElement.prototype.click = function click() {
     clicked = true;
-    assert.match(this.download, /^formpilot-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    assert.match(this.download, /^fill-flawlessly-backup-\d{4}-\d{2}-\d{2}\.json$/);
   };
 
   doc.getElementById("backupExport").click();
@@ -81,7 +81,7 @@ test("imports a backup into storage and the form", async () => {
   await wait(20);
 
   const backup = {
-    app: "FormPilot",
+    app: "Fill Flawlessly",
     version: 1,
     profile: { basics: { firstName: "Imported", email: "import@example.com" }, work: {} },
     settings: { theme: "dark", attachResume: false },
@@ -188,7 +188,7 @@ test("application log renders, updates status/notes, adds manual entries and exp
   let csvClicked = false;
   window.HTMLAnchorElement.prototype.click = function click() {
     csvClicked = true;
-    assert.match(this.download, /^formpilot-applications-\d{4}-\d{2}-\d{2}\.csv$/);
+    assert.match(this.download, /^fill-flawlessly-applications-\d{4}-\d{2}-\d{2}\.csv$/);
   };
   doc.getElementById("logExportCsv").click();
   assert.equal(csvClicked, true);
