@@ -118,6 +118,46 @@ test("attaches the stored resume to the CV upload only", async () => {
   assert.equal(doc.getElementById("photo").files, null);
 });
 
+test("answers free-text screening questions about experience, stack, joining and salary", async () => {
+  const html = `<!doctype html><html><body><form>
+    <label for="exp">How many years of Full Stack Development experience do you have?</label>
+    <input id="exp" />
+    <label for="tech">Which technologies have you worked with?</label>
+    <textarea id="tech"></textarea>
+    <label for="join">How soon can you join?</label>
+    <input id="join" />
+    <label for="salary">Please mention your current monthly salary and your expected monthly salary.</label>
+    <input id="salary" />
+  </form></body></html>`;
+
+  const { doc, fill } = setupContent({
+    html,
+    profile: {
+      work: {
+        totalExperience: 1,
+        noticePeriodDays: 0,
+        noticePeriodLabel: "Immediately",
+        currentCtc: 25,
+        expectedCtc: 35,
+      },
+      text: {
+        skills:
+          "React, node.js, python, mySQL, mongoDB, AWS, NextJS, Cloudflare workers, Express.js, NestJS, Hono, WebSockets",
+      },
+    },
+  });
+
+  const result = await fill();
+  assert.equal(doc.getElementById("exp").value, "1");
+  assert.equal(
+    doc.getElementById("tech").value,
+    "React, node.js, python, mySQL, mongoDB, AWS, NextJS, Cloudflare workers, Express.js, NestJS, Hono, WebSockets"
+  );
+  assert.equal(doc.getElementById("join").value, "Immediately");
+  assert.equal(doc.getElementById("salary").value, "Current: 25, Expected: 35");
+  assert.equal(result.filled, 4);
+});
+
 test("skips the resume when the profile has none", async () => {
   const html = `<!doctype html><html><body><form>
     <label for="cv">Upload resume</label><input id="cv" type="file" />

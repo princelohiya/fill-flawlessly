@@ -223,7 +223,15 @@
       path: "work.totalExperience",
       label: "Total experience (years)",
       kind: "years",
-      re: [/total\s*(experience|exp)/, /years?\s*of\s*(work\s*)?experience/, /experience\s*\(?(in\s*)?years/, /work\s*experience/, /overall\s*experience/],
+      re: [
+        /total\s*(experience|exp)/,
+        /years?\s*of\s*(work\s*)?experience/,
+        /years?\s+of\s+(?!relevant\b)[\w\s.+#/-]{0,60}?experience/,
+        /how\s+many\s+years/,
+        /experience\s*\(?(in\s*)?years/,
+        /work\s*experience/,
+        /overall\s*experience/,
+      ],
       get: val("work.totalExperience"),
     },
     {
@@ -234,6 +242,24 @@
       weak: true,
       re: [/relevant\s*(experience|exp)/, /experience\s*in\s*(this|the)\s*(role|field)/],
       get: val("work.relevantExperience"),
+    },
+    {
+      key: "salaryExpectation",
+      path: "work.currentCtc",
+      label: "Current & expected salary",
+      kind: "money",
+      re: [
+        /(current|present|previous)\s*.*\b(salary|ctc|compensation|package)\b.*\b(expected|desired)\b/,
+        /\b(expected|desired)\b.*\b(current|present|previous)\s*\b(salary|ctc)/,
+      ],
+      get: (p) => {
+        const current = getPath(p, "work.currentCtc");
+        const expected = getPath(p, "work.expectedCtc");
+        const parts = [];
+        if (current != null && current !== "") parts.push(`Current: ${current}`);
+        if (expected != null && expected !== "") parts.push(`Expected: ${expected}`);
+        return parts.join(", ");
+      },
     },
     {
       key: "currentCtc",
@@ -257,7 +283,14 @@
       path: "work.noticePeriodDays",
       label: "Notice period (days)",
       kind: "days",
-      re: [/notice\s*period/, /notice\s*days/, /joining\s*(time|period)/, /availability\s*to\s*join/, /when\s*can\s*you\s*(join|start)/],
+      re: [
+        /notice\s*period/,
+        /notice\s*days/,
+        /joining\s*(time|period|date)/,
+        /availability\s*to\s*join/,
+        /how\s*soon\s*can\s*you\s*(join|start)/,
+        /when\s*can\s*you\s*(join|start)/,
+      ],
       get: (p) =>
         (p.work && p.work.noticePeriodLabel) ||
         (p.work && p.work.noticePeriodDays != null && p.work.noticePeriodDays !== ""
@@ -316,7 +349,7 @@
       key: "skills",
       path: "text.skills",
       label: "Key skills",
-      re: [/\bskills?\b/, /technologies/, /tech\s*stack/],
+      re: [/\bskills?\b/, /tech\s*nolog/, /tech\s*stack/, /tools\s*(and|&)?\s*technolog/],
       get: val("text.skills"),
     },
     {
